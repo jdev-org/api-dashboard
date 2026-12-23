@@ -54,6 +54,15 @@ export const Default: Story = {
   },
 };
 
+/** Graphique en barres verticales */
+export const VerticalBar: Story = {
+    ...Default,
+    args: {
+        ...Default.args,
+        orientation: 'vertical'
+    }
+}
+
 export const Donut: Story = {
   args: {
     chartType: "donut",

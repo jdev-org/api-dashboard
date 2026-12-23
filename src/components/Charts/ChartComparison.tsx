@@ -22,6 +22,9 @@ export interface ChartComparisonProps extends BaseChartProps  {
     /** Type de graphique */
     chartType?: 'bar' | 'pie' | 'donut'
 
+    /** Orientation des barres. Horizontale par défaut. */
+    orientation?: 'horizontal' | 'vertical'
+
     /** Unité à afficher */
     unit?:string;
 
@@ -47,6 +50,7 @@ title,
 nameKey, 
 valueKey, 
 chartType='bar',
+orientation='horizontal',
 unit,
 singleColor=false,
 label: label_in, 
@@ -55,6 +59,8 @@ option:custom_option={}}:ChartComparisonProps) => {
     const dataset = useDataset(dataset_id)
     const data = dataset?.data
     const { token } = theme.useToken();
+
+    const vertical = chartType === 'bar' && orientation === 'vertical';
 
     useBlockConfig({ 
         title: title,
@@ -126,12 +132,12 @@ option:custom_option={}}:ChartComparisonProps) => {
             data: chart_data1?.map( r => [r[0], r[1] ]),
             label:{
                 show: label && label !== 'none',
-                position: 'right',
+                position: vertical ? 'top' : 'right',
                 formatter: labelFormatter
             },
             encode:{
-                x:1,
-                y:0
+                x: vertical ? 0 : 1,
+                y: vertical ? 1 : 0
             },
             ...serie_common,
         } :
@@ -146,16 +152,28 @@ option:custom_option={}}:ChartComparisonProps) => {
             ...serie_common,
 
         }
+    const categoryAxis = {
+        show: chartType === 'bar',
+        type: 'category' as const
+    }
+
+    const valueAxis = {
+        show: chartType === 'bar',
+        type: 'value' as const,
+        name: unit && `(${unit})`,
+        nameLocation: 'middle' as const,
+        axisLabel: {
+            formatter: (v:any) => `${v.toLocaleString()}`
+        }
+    }
 
     const option:EChartsOption = {
         tooltip:{
             show: true,
             valueFormatter: (v) => `${v?.toLocaleString(undefined, {maximumFractionDigits:0})} ${unit || ''}`
         },
-        yAxis: {show: chartType == 'bar', type: 'category' },
-        xAxis: { show: chartType == 'bar', type:'value', 
-                    name: unit && `(${unit})`,  nameLocation:'middle',
-                    axisLabel:{formatter: (v:any) => `${(v).toLocaleString()}` } },
+        yAxis: vertical ? valueAxis : categoryAxis,
+        xAxis: vertical ? categoryAxis : valueAxis,
         series: [ serie ],
     }
 
